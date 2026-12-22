@@ -24,14 +24,17 @@ export async function mac(code,p) {
 }
 export const topicOK = t => typeof t==='string'&&/^robo-adao-[a-f0-9]{48}$/.test(t);
 export function payload() { if(location.hash.length>2000) throw Error('Link muito longo'); return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(unb64u(location.hash.slice(1)))); }
-export const BOT = 'JarbasAdao_bot';
-// Transporte: abre a conversa com o bot no Telegram com a mensagem pronta; o diretor toca em Enviar.
-// (O ntfy.sh passou a bloquear publicação vinda de outros sites: 403 'blocked'.)
-export async function publish(topic,obj) {
-  if(!topicOK(topic)) throw Error('Tópico inválido');
-  const txt='JARBAS1 '+JSON.stringify(obj);
-  if(txt.length>3500) throw Error('Mensagem longa demais');
-  location.href='https://t.me/'+BOT+'?text='+encodeURIComponent(txt);
+// Transporte: entrega a assinatura à caixa de correio (Apps Script do Adão). Quem confere é o PC.
+export async function publish(p,obj) {
+  if(!topicOK(p.topic)) throw Error('Tópico inválido');
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,200}\/exec$/.test(p.destino)) throw Error('Destino inválido');
+  const m=JSON.stringify(obj); if(m.length>3500) throw Error('Mensagem longa demais');
+  for(let i=0;i<3;i++){
+    try{const r=await fetch(p.destino,{method:'POST',body:JSON.stringify({t:p.topic,m}),credentials:'omit',referrerPolicy:'no-referrer'});
+      if((await r.json()).ok===true) return;}catch{}
+    await new Promise(k=>setTimeout(k,1500));
+  }
+  throw Error('o PC não recebeu. Confira a internet e tente de novo.');
 }
 export function secure() { if(!isSecureContext||location.protocol!=='https:'||!window.PublicKeyCredential||!navigator.credentials) throw Error('Abra em navegador compatível com passkey, via HTTPS'); }
 export function validTime(p){const now=Math.floor(Date.now()/1000);if(p.expira<=now||p.expira>now+1800)throw Error('Pedido expirado ou relógio inválido');}
