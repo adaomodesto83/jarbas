@@ -19,7 +19,7 @@ $('go').addEventListener('click',async()=>{
     let cid=p.credentialId;if(!cid){try{cid=localStorage.getItem('jarbas-credencial');}catch{}} // usa a chave do último cadastro
     if(cid)opts.allowCredentials=[{type:'public-key',id:unb64u(cid)}];
     const c=await navigator.credentials.get({publicKey:opts});if(!c)throw Error('Sem credencial');validTime(p);
-    const r=c.response;await publish(p.topic,{id:p.id,credentialId:b64u(c.rawId),authenticatorData:b64u(r.authenticatorData),clientDataJSON:b64u(r.clientDataJSON),signature:b64u(r.signature)});
-    $('status').textContent='Abrindo o Telegram: toque em ENVIAR na conversa com o Jarbas.';
+    const r=c.response;await publish(p,{id:p.id,credentialId:b64u(c.rawId),authenticatorData:b64u(r.authenticatorData),clientDataJSON:b64u(r.clientDataJSON),signature:b64u(r.signature)});
+    $('status').textContent='Autorizado! Pode fechar esta página. O Jarbas avisa o resultado no Telegram.';
   }catch(e){$('status').textContent='Autorização não confirmada: '+e.message;$('go').disabled=false;$('no').disabled=false;}
 });
