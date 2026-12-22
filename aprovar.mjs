@@ -16,9 +16,10 @@ $('go').addEventListener('click',async()=>{
   $('go').disabled=true;$('no').disabled=true;
   try {
     validTime(p);const opts={challenge:ch,rpId:location.hostname,userVerification:'required',timeout:60000};
-    if(p.credentialId)opts.allowCredentials=[{type:'public-key',id:unb64u(p.credentialId)}];
+    let cid=p.credentialId;if(!cid){try{cid=localStorage.getItem('jarbas-credencial');}catch{}} // usa a chave do último cadastro
+    if(cid)opts.allowCredentials=[{type:'public-key',id:unb64u(cid)}];
     const c=await navigator.credentials.get({publicKey:opts});if(!c)throw Error('Sem credencial');validTime(p);
     const r=c.response;await publish(p.topic,{id:p.id,credentialId:b64u(c.rawId),authenticatorData:b64u(r.authenticatorData),clientDataJSON:b64u(r.clientDataJSON),signature:b64u(r.signature)});
-    $('status').textContent='Assinatura enviada. Somente o runner pode aceitar e executar o pedido.';
+    $('status').textContent='Abrindo o Telegram: toque em ENVIAR na conversa com o Jarbas.';
   }catch(e){$('status').textContent='Autorização não confirmada: '+e.message;$('go').disabled=false;$('no').disabled=false;}
 });
