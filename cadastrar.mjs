@@ -15,7 +15,7 @@ $('go').addEventListener('click',async()=>{
     const j=await crypto.subtle.exportKey('jwk',k);
     if(j.kty!=='EC'||j.crv!=='P-256'||unb64u(j.x).length!==32||unb64u(j.y).length!==32)throw Error('Coordenadas inválidas');
     const out={credentialId:b64u(c.rawId),rpId,origin,x:j.x,y:j.y,apelido:$('apelido').value.trim()};
-    out.mac=await mac(code,out);try{localStorage.setItem('jarbas-credencial',out.credentialId);}catch{}await publish(p.topic,out);
-    $('status').textContent='Abrindo o Telegram: toque em ENVIAR na conversa com o Jarbas.';
+    out.mac=await mac(code,out);try{localStorage.setItem('jarbas-credencial',out.credentialId);}catch{}await publish(p,out);
+    $('status').textContent='Pronto! Digital enviada ao PC. Pode fechar esta página.';
   }catch(e){$('status').textContent='Cadastro não confirmado: '+e.message;$('go').disabled=false;}
 });
